@@ -1,0 +1,9 @@
+sample_id,treatment_name,treatment,timepoint,replicate,is_pot,is_recovery
+T100_0001,POT,Control,T0,A,TRUE,FALSE
+T100_0002,UT,Control,Harvest,A,FALSE,FALSE
+T100_0003,IC50_A,Cisplatin,IC50_Off,A,FALSE,FALSE
+T100_0004,IC50_B,Cisplatin,IC50_Off,B,FALSE,FALSE
+T100_0005,IC50_C,Cisplatin,IC50_Off,C,FALSE,FALSE
+T100_0006,Rec_A,Cisplatin,Recovery,A,FALSE,TRUE
+T100_0007,Rec_B,Cisplatin,Recovery,B,FALSE,TRUE
+T100_0008,Rec_C,Cisplatin,Recovery,C,FALSE,TRUE

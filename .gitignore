@@ -1,0 +1,32 @@
+# Core data and sequence files (large files)
+*.fastq
+*.fastq.gz
+*.fq
+*.fq.gz
+*.bam
+*.bam.bai
+*.bai
+*.fasta
+*.fa
+*.fasta.*
+*.fa.*
+
+# Temporary, cache, and system files
+.DS_Store
+.Rhistory
+.RData
+.Rproj.user/
+.Rmanifest
+*.Rapp.history
+*.tmp
+*.temp
+
+# Log files and run metrics
+*.log
+*.out
+*.err
+
+# Heavy local outputs (optional, user can untrack if they want to keep outputs out of git)
+# results/
+# bam_files/
+# fastq/

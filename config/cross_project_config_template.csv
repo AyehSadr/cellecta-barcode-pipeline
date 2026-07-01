@@ -1,0 +1,6 @@
+project,path,parser
+N88,all_barcodes_NB_N88.tsv,N88
+P81,all_barcodes_HB_P81.tsv,P81
+R24,all_barcodes_HB_R24.tsv,R24
+T100,all_barcodes_HB_T100.tsv,T100
+custom_project,all_barcodes_custom.tsv,generic
