@@ -4,11 +4,17 @@ A robust, modular, and parameterized R-based analysis pipeline for processing Ce
 
 ```mermaid
 flowchart TD
-    A[Excel/CSV Barcode Lists] -->|00_bwa_index_generation.R| B[BWA FASTA & SAF References]
-    C[Paired FASTQ Files] -->|01_barcode_alignment.R| D[Aligned sorted BAMs]
-    B & D -->|02_feature_counts.R| E[Normalized counts TSV]
-    E -->|03_clonal_dynamics.R| F[Diversity & Clonal Trajectories]
-    E -->|04_cross_project_pot_analysis.R| G[Cross-Project POT Comparisons]
+    subgraph 1M Pipeline [1M Library Alignment & Analysis]
+        A[Excel/CSV Barcode Lists] -->|00_bwa_index_generation.R| B[BWA FASTA & SAF References]
+        C[Paired FASTQ Files] -->|01_barcode_alignment.R| D[Aligned sorted BAMs]
+        B & D -->|02_feature_counts.R| E[Normalized counts TSV]
+        E -->|03_clonal_dynamics.R| F[Diversity & Clonal Trajectories]
+    end
+    
+    subgraph 50M Pipeline [50M Library NGS Alignment]
+        H[Raw FASTQs] -->|01_cellecta_align_array.sh| I[Cellecta NGS Alignment Counts]
+        I -->|02_process_results.sh / R| J[Stats, Shannon Diversity & Plots]
+    end
 ```
 
 ## Features
@@ -56,14 +62,17 @@ cellecta-barcode-pipeline/
 ├── .gitignore              # Git filter rules for sequencing data
 ├── run_pipeline_example.sh # Example bash pipeline execution script
 ├── config/                 # Config files and templates
-│   ├── metadata_template.csv
-│   └── cross_project_config_template.csv
-└── scripts/                # Pipeline R scripts
-    ├── 00_bwa_index_generation.R
-    ├── 01_barcode_alignment.R
-    ├── 02_feature_counts.R
-    ├── 03_clonal_dynamics.R
-    └── 04_cross_project_pot_analysis.R
+│   └── metadata_template.csv
+├── scripts/                # 1M Barcode Alignment & Analysis scripts
+│   ├── 00_bwa_index_generation.R
+│   ├── 01_barcode_alignment.R
+│   ├── 02_feature_counts.R
+│   └── 03_clonal_dynamics.R
+└── 50M_pipeline/           # 50M Cellecta NGS Alignment-based pipeline
+    ├── 01_cellecta_align_array.sh   # SLURM array alignment
+    ├── 02_process_results.sh         # SLURM execution script
+    ├── 02_process_cellecta_results.R # R diversity analysis
+    └── 03_run_pipeline.sh            # Master submission runner
 ```
 
 ---
@@ -117,13 +126,22 @@ Rscript scripts/03_clonal_dynamics.R \
   --min_reads 3
 ```
 
-### Step 4: Cross-Project Reference Comparison
-Compare baseline reference samples (POTs) across multiple projects:
+## Cellecta 50M Barcode Analysis Pipeline (`50M_pipeline/`)
+
+A dedicated pipeline for processing CloneTracker XP 50M library sequencing datasets using the Cellecta NGS Alignment Linux software (`Cellecta_NGS` executable). 
+
+### Setup and Running:
+Ensure the `Cellecta_NGS` executable and the `.json` library configuration files are placed in a `cellecta_files/` folder under your scratch directory.
+
+To run the complete pipeline on the Cardiff Falcon cluster:
 ```bash
-Rscript scripts/04_cross_project_pot_analysis.R \
-  --config config/cross_project_config.csv \
-  --out_dir results/cross_project/ \
-  --min_count 3
+# Master pipeline submit script (checks pre-requisites and schedules dependencies)
+bash 50M_pipeline/03_run_pipeline.sh
+```
+
+This master script submits two sequential jobs:
+1. **`01_cellecta_align_array.sh`**: SLURM array job that runs the `Cellecta_NGS` software to extract and count 50M library barcodes for all samples.
+2. **`02_process_results.sh`**: Runs the R processing script (`02_process_cellecta_results.R`) to merge counts, calculate Shannon and Simpson diversity indices, and generate statistics/figures.
 ```
 
 ---

@@ -55,12 +55,4 @@ Rscript scripts/03_clonal_dynamics.R \
   --min_reads 3 \
   --top_n 25
 
-# Step 4: Cross-Project POT Reference Analysis
-# Compare baseline (POT) populations across multiple sequencing runs/projects
-# echo "--- Step 4: Comparing POT populations across projects ---"
-# Rscript scripts/04_cross_project_pot_analysis.R \
-#   --config config/cross_project_config.csv \
-#   --out_dir results/cross_project_comparison/ \
-#   --min_count 3
-
 echo "=== Pipeline run complete! ==="
